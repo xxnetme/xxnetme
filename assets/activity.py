@@ -1,0 +1,72 @@
+"""Draws activity.svg from the public GitHub activity. A workflow runs it every day.
+
+Usage: GITHUB_TOKEN=... python activity.py LOGIN. Needs nothing but Python.
+"""
+import base64, json, os, sys, urllib.request
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).parent
+INK, EDGE, TEXT, SOFT, AMBER = "#15120d", "#332b1f", "#fff0d6", "#b9a88c", "#ffb020"
+# From a quiet day to a busy one.
+LEVELS = [(0, "#2b241a", 5), (1, "#6b4a12", 6), (5, "#a87217", 7), (15, AMBER, 8), (40, "#ffe0a0", 8.5)]
+WEEKS, PITCH, X, Y, W, H = 22, 21, 40, 62, 836, 236
+
+QUERY = """query($login: String!, $merged: String!) {
+  user(login: $login) { contributionsCollection { contributionCalendar {
+    totalContributions weeks { contributionDays { date weekday contributionCount } } } } }
+  search(query: $merged, type: ISSUE) { issueCount }
+}"""
+
+
+def fetch(login):
+    body = json.dumps({"query": QUERY, "variables": {"login": login, "merged": f"author:{login} is:pr is:merged is:public"}})
+    request = urllib.request.Request("https://api.github.com/graphql", body.encode(), {"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"]})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        answer = json.load(response)
+    if answer.get("errors"):
+        sys.exit(f"GitHub answered: {answer['errors']}")
+    return answer["data"]
+
+
+def draw(data):
+    calendar = data["user"]["contributionsCollection"]["contributionCalendar"]
+    weeks = calendar["weeks"][-WEEKS:]
+    days = [d for w in calendar["weeks"] for d in w["contributionDays"]]
+    out, month, last_label = "", None, -9
+    for i, week in enumerate(weeks):
+        x = X + i * PITCH
+        first = date.fromisoformat(week["contributionDays"][0]["date"])
+        # A month is named over its first whole week, if the name before leaves room.
+        if first.month != month:
+            if month is not None and i - last_label > 2 and i < WEEKS - 1:
+                out += f'<text x="{x-6}" y="36" font-size="13" fill="{SOFT}">{first:%b}</text>'
+                last_label = i
+            month = first.month
+        out += f'<g class="c" style="animation-delay:{i*.05:.2f}s">'
+        for d in week["contributionDays"]:
+            color, r = next((c, r) for least, c, r in reversed(LEVELS) if d["contributionCount"] >= least)
+            now = ' class="now"' if d is days[-1] else ""
+            out += f'<circle{now} cx="{x}" cy="{Y + d["weekday"] * PITCH}" r="{r}" fill="{color}"/>'
+        out += "</g>"
+    active = sum(d["contributionCount"] > 0 for d in days)
+    figures = [(calendar["totalContributions"], "contributions in a year"), (data["search"]["issueCount"], "merged pull requests"), (active, "active days")]
+    for k, (number, label) in enumerate(figures):
+        y = 66 + k * 62
+        out += f'<text x="556" y="{y}" font-size="34" font-weight="700" fill="{AMBER if k == 0 else TEXT}">{number:,}</text><text x="556" y="{y+21}" font-size="15" fill="{SOFT}">{label}</text>'
+    title = "Activity: " + ", ".join(f"{n:,} {label}" for n, label in figures)
+    font = base64.b64encode((HERE / "onest.woff2").read_bytes()).decode()
+    css = (
+        f"@font-face{{font-family:S;font-weight:100 900;src:url(data:font/woff2;base64,{font})}}text{{font-family:S,sans-serif}}"
+        "@keyframes in{from{opacity:.15}}.c{animation:in .5s ease-out backwards}"
+        "@keyframes now{50%{opacity:.35}}.now{animation:now 2.4s ease-in-out 2s infinite}"
+        "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
+    )
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{title}"><style>{css}</style>'
+        f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="16" fill="{INK}" stroke="{EDGE}"/>{out}</svg>\n'
+    )
+
+
+if __name__ == "__main__":
+    (HERE / "activity.svg").write_text(draw(fetch(sys.argv[1])))

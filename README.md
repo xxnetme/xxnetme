@@ -33,9 +33,6 @@ TypeScript, no dependencies.
 
 ### Activity
 
-<p>
-<img src="https://github-readme-stats.vercel.app/api?username=xxnetme&show_icons=true&bg_color=15120d&border_color=332b1f&title_color=ffb020&icon_color=ffb020&text_color=fff0d6" height="155" alt="GitHub stats">
-<img src="https://streak-stats.demolab.com/?user=xxnetme&background=15120d&border=332b1f&stroke=332b1f&ring=ffb020&fire=ffb020&currStreakLabel=ffb020&sideLabels=fff0d6&sideNums=fff0d6&currStreakNum=ffb020&dates=b9a88c" height="155" alt="GitHub streak">
-</p>
+<p><img src="assets/activity.svg" width="804" alt="Dot-matrix calendar of my GitHub contributions, updated daily"></p>
 
 </div>
