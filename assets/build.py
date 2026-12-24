@@ -4,7 +4,7 @@ FONT_DIR holds jb.ttf (JetBrains Mono) and on.ttf (Onest), variable fonts under 
 Needs fonttools and brotli. Only the letters used are embedded, since GitHub shows SVG
 files without access to the network.
 """
-import base64, io, random, sys
+import base64, io, json, random, sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 from fontTools import subset
@@ -162,4 +162,86 @@ def tools():
         save(name + ".svg", 272, 152, f"{name}. {' '.join(lines)}", body, name, "".join(lines))
 
 
-header(), pocketbridge(), rutube(), tools()
+# --- open source ---------------------------------------------------------------
+def moderncore():
+    """Two triangles, filled line by line the way a GPU does it."""
+    c, p, body = "#7fb2ff", 8, ""
+    shapes = [([(1, 9), (12, 0), (19, 9)], c, 0), ([(22, 1), (41, 3), (27, 9)], TEXT, 1.2)]
+    css = "@keyframes r{0%{opacity:0}4%,78%{opacity:1}84%,100%{opacity:0}}.r{animation:r 7s infinite backwards}"
+
+    def inside(t, x, y):
+        s = [(t[k][0] - x) * (t[k - 1][1] - y) - (t[k - 1][0] - x) * (t[k][1] - y) for k in range(3)]
+        return min(s) >= -.5 or max(s) <= .5
+
+    for j in range(10):
+        for i in range(43):
+            body += dot(35 + i * p, 34 + j * p, 2.9, OFF)
+    for t, color, late in shapes:
+        for j in range(10):
+            row = [i for i in range(43) if inside(t, i, j)]
+            for part in range(0, len(row), 4):
+                dots = "".join(dot(35 + i * p, 34 + j * p, 2.9, color) for i in row[part:part + 4])
+                body += f'<g class="r" style="animation-delay:{late + j*.12 + part*.012:.2f}s">{dots}</g>'
+    main_card("moderncore.svg", body, "ModernCore", c, ["Direct3D 11 renderer for GTA: San Andreas.", "I fix D3D9 compatibility, shaders and input."], "C++, 60+ merged pull requests", css)
+
+
+def rustify():
+    """An equalizer. Each bar goes up and down in whole dots behind a mask of its column."""
+    c, p, rng = "#f0784a", 8, random.Random(4)
+    body = css = ""
+    for i in range(43):
+        for j in range(10):
+            body += dot(35 + i * p, 34 + j * p, 2.9, OFF)
+    for i in range(0, 43, 2):
+        steps = [rng.randint(2, 9) for _ in range(5)]
+        for j in range(9):
+            # The dot is lit while the bar is higher than it.
+            keys = "".join(f"{k*20}%{{opacity:{int(steps[k] > j)}}}" for k in range(5)) + f"100%{{opacity:{int(steps[0] > j)}}}"
+            css += f"@keyframes b{i}_{j}{{{keys}}}"
+            color = TEXT if j > 6 else c
+            body += dot(35 + i * p, 34 + (9 - j) * p, 2.9, color, f' opacity="{int(steps[0] > j)}" style="animation:b{i}_{j} {2.6 + i % 5 * .3:.1f}s infinite"')
+    main_card("rustify.svg", body, "Rustify", c, ["Music app. I work on podcast speed, picking", "many songs, local tags and synced lyrics."], "Rust, pull requests", css)
+
+
+PATCHES = [
+    ("stellarhub", "StellarHub", ["Compare files themselves", "before removing copies"], "#74d3e8", ["   #   ", "   #   ", "  ###  ", "#######", "  ###  ", "   #   ", "   #   "]),
+    ("auto-suppress-embeds", "AutoSuppressEmbeds", ["Vencord plugin that hides", "link previews by domain"], "#a9b4ff", ["#######", "#    ##", "#   # #", "#  #  #", "# #   #", "##    #", "#######"]),
+    ("normalize-quotes", "NormalizeQuotes", ["Vencord plugin for plain", "ASCII quotes and dashes"], "#9adf9a", ["       ", " ## ## ", " ## ## ", " ## ## ", " #  #  ", "       ", "       "]),
+]
+
+
+def patches():
+    for file, name, lines, color, icon in PATCHES:
+        body = bitmap(icon, 29, 31, 7, 2.7, {"#": color}, OFF)
+        body += f'<text class="s" x="85" y="58" font-size="16.5" font-weight="700" fill="{TEXT}">{name}</text>'
+        for k, line in enumerate(lines):
+            body += f'<text class="s" x="26" y="{109+k*21}" font-size="15.5" fill="{SOFT}">{line}</text>'
+        save(file + ".svg", 272, 152, f"{name}. {' '.join(lines)}", body, "", name + "".join(lines))
+
+
+# --- stack ---------------------------------------------------------------------
+# Logos from Simple Icons (CC0), Java and VS Code from its older versions, sampled into dots of three sizes in stack.json.
+STACK = [
+    ("typescript", "TypeScript", "#5aa2f0"), ("javascript", "JavaScript", "#f5da4c"), ("openjdk", "Java", "#ff9d5c"), ("cplusplus", "C++", "#6fa8e8"),
+    ("rust", "Rust", "#f0784a"), ("python", "Python", "#ffd35c"), ("nodedotjs", "Node.js", "#7cc56a"), ("react", "React", "#6fdcf5"),
+    ("webpack", "Webpack", "#8fd0f7"), ("androidstudio", "Android Studio", "#6fe3a0"), ("git", "Git", "#ff7a59"), ("github", "GitHub", "#fff0d6"),
+    ("linux", "Linux", "#ffcf4d"), ("docker", "Docker", "#58acf5"), ("visualstudiocode", "VS Code", "#58b0f0"), ("pnpm", "pnpm", "#ffb84d"),
+]
+
+
+def stack():
+    logos = json.loads((OUT / "stack.json").read_text())
+    body, p, cell = "", 3, 99
+    for n, (key, name, color) in enumerate(STACK):
+        x0, y0 = 22 + n % 8 * cell, 26 + n // 8 * 122
+        left, top = x0 + (cell - 21 * p) / 2, y0
+        body += f'<g class="l" style="animation-delay:{n*.07:.2f}s" stroke="{color}" stroke-linecap="round">'
+        for size, width in (("1", 1.3), ("2", 2), ("3", 2.7)):
+            d = "".join(f"M{left+i*p:g} {top+j*p}h0" for j, row in enumerate(logos[key]) for i, c in enumerate(row) if c == size)
+            body += f'<path stroke-width="{width}" d="{d}"/>'
+        body += f'</g><text class="s" x="{x0+cell/2}" y="{y0+88}" text-anchor="middle" font-size="13" fill="{SOFT}">{name}</text>'
+    names = [name for _, name, _ in STACK]
+    save("stack.svg", 836, 262, "Stack: " + ", ".join(names), body, "", "".join(names), "@keyframes l{from{opacity:.15}}.l{animation:l .6s ease-out backwards}")
+
+
+header(), pocketbridge(), rutube(), tools(), moderncore(), rustify(), patches(), stack()

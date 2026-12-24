@@ -16,20 +16,18 @@ TypeScript, no dependencies.
 <a href="https://github.com/xxnetme/benchx"><img src="assets/benchx.svg" width="264" alt="benchx. Benchmark commands and compare the results"></a>
 <a href="https://github.com/xxnetme/git-tidy"><img src="assets/git-tidy.svg" width="264" alt="git-tidy. Prune merged and stale Git branches safely"></a>
 
-</div>
-
 ### Open source
 
-- **[ModernCore](https://github.com/xKumorio/ModernCore)**, a Direct3D 11 renderer for GTA: San Andreas. [60+ merged pull requests](https://github.com/xKumorio/ModernCore/pulls?q=is%3Apr+author%3Axxnetme+is%3Amerged) on D3D9 compatibility, device loss, shaders, input and CI.
-- **[Rustify](https://github.com/Davidonchik/rustify)**, a music app in Rust. [In review](https://github.com/Davidonchik/rustify/pulls?q=is%3Apr+author%3Axxnetme): podcast speed, multi-select, local file tags, file drop, global shortcuts, LRC lyrics.
-- **[StellarHub](https://github.com/estebanarosemena/StellarHub)**, a PC control app. [Merged](https://github.com/estebanarosemena/StellarHub/pull/46): the duplicate finder compares the files themselves before it removes a copy.
-- **Vencord plugins** in my fork: [AutoSuppressEmbeds](https://github.com/xxnetme/Vencord/tree/feat/auto-suppress-embeds/src/plugins/autoSuppressEmbeds) hides link previews by domain, [NormalizeQuotes](https://github.com/xxnetme/Vencord/tree/feat/normalize-quotes/src/plugins/normalizeQuotes) turns curly quotes and dashes into plain ASCII.
+<a href="https://github.com/xKumorio/ModernCore/pulls?q=is%3Apr+author%3Axxnetme+is%3Amerged"><img src="assets/moderncore.svg" width="400" alt="ModernCore. Direct3D 11 renderer for GTA: San Andreas. I fix D3D9 compatibility, shaders and input."></a>
+<a href="https://github.com/Davidonchik/rustify/pulls?q=is%3Apr+author%3Axxnetme"><img src="assets/rustify.svg" width="400" alt="Rustify. Music app. I work on podcast speed, picking many songs, local tags and synced lyrics."></a>
 
-<div align="center">
+<a href="https://github.com/estebanarosemena/StellarHub/pull/46"><img src="assets/stellarhub.svg" width="264" alt="StellarHub. Compare files themselves before removing copies"></a>
+<a href="https://github.com/xxnetme/Vencord/tree/feat/auto-suppress-embeds/src/plugins/autoSuppressEmbeds"><img src="assets/auto-suppress-embeds.svg" width="264" alt="AutoSuppressEmbeds. Vencord plugin that hides link previews by domain"></a>
+<a href="https://github.com/xxnetme/Vencord/tree/feat/normalize-quotes/src/plugins/normalizeQuotes"><img src="assets/normalize-quotes.svg" width="264" alt="NormalizeQuotes. Vencord plugin for plain ASCII quotes and dashes"></a>
 
 ### Stack
 
-<img src="https://skillicons.dev/icons?i=ts,js,nodejs,java,cpp,rust,python,react,webpack,androidstudio,git,github,linux,docker,vscode,pnpm&perline=8&theme=dark" alt="TypeScript, JavaScript, Node.js, Java, C++, Rust, Python, React, Webpack, Android Studio, Git, GitHub, Linux, Docker, VS Code, pnpm">
+<p><img src="assets/stack.svg" width="804" alt="Stack: TypeScript, JavaScript, Java, C++, Rust, Python, Node.js, React, Webpack, Android Studio, Git, GitHub, Linux, Docker, VS Code, pnpm"></p>
 
 ### Activity
 
