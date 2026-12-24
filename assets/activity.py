@@ -1,8 +1,8 @@
-"""Draws activity.svg from the public GitHub activity. A workflow runs it every day.
+"""Draws activity.svg and its light twin from the public GitHub activity. A workflow runs it every day.
 
 Usage: GITHUB_TOKEN=... python activity.py LOGIN. Needs nothing but Python.
 """
-import base64, json, os, sys, urllib.request
+import base64, json, os, re, sys, urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -10,6 +10,10 @@ HERE = Path(__file__).parent
 INK, EDGE, TEXT, SOFT, AMBER = "#15120d", "#332b1f", "#fff0d6", "#b9a88c", "#ffb020"
 # From a quiet day to a busy one.
 LEVELS = [(0, "#2b241a", 5), (1, "#6b4a12", 6), (5, "#a87217", 7), (15, AMBER, 8), (40, "#ffe0a0", 8.5)]
+LIGHT = {
+    INK: "#fffaf0", EDGE: "#e6dac3", TEXT: "#2a2114", SOFT: "#6b5d45",
+    "#2b241a": "#efe5d2", "#6b4a12": "#f0cf8a", "#a87217": "#e0a030", AMBER: "#b06a00", "#ffe0a0": "#6e3f00",
+}
 WEEKS, PITCH, X, Y, W, H = 22, 21, 40, 62, 836, 236
 
 QUERY = """query($login: String!, $merged: String!) {
@@ -69,4 +73,6 @@ def draw(data):
 
 
 if __name__ == "__main__":
-    (HERE / "activity.svg").write_text(draw(fetch(sys.argv[1])))
+    svg = draw(fetch(sys.argv[1]))
+    (HERE / "activity.svg").write_text(svg)
+    (HERE / "activity-light.svg").write_text(re.sub(r"#[0-9a-f]{6}\b", lambda m: LIGHT[m[0]], svg))

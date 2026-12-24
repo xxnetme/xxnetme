@@ -4,7 +4,7 @@ FONT_DIR holds jb.ttf (JetBrains Mono) and on.ttf (Onest), variable fonts under 
 Needs fonttools and brotli. Only the letters used are embedded, since GitHub shows SVG
 files without access to the network.
 """
-import base64, io, json, random, sys
+import base64, colorsys, io, json, random, re, sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 from fontTools import subset
@@ -12,6 +12,24 @@ from fontTools.ttLib import TTFont
 
 OUT, FONTS = Path(__file__).parent, Path(sys.argv[1])
 INK, EDGE, OFF, TEXT, SOFT, AMBER = "#15120d", "#332b1f", "#2b241a", "#fff0d6", "#b9a88c", "#ffb020"
+# The same colors on the light theme. Accents that are not here are darkened until they can be read.
+LIGHT = {
+    INK: "#fffaf0", EDGE: "#e6dac3", OFF: "#efe5d2", TEXT: "#2a2114", SOFT: "#6b5d45",
+    "#2f6b55": "#9fcdb9", "#7a3d2d": "#e3b3a2",
+}
+
+
+def light(color):
+    if color not in LIGHT:
+        h, l, s = colorsys.rgb_to_hls(*(int(color[k:k + 2], 16) / 255 for k in (1, 3, 5)))
+        while True:
+            rgb = colorsys.hls_to_rgb(h, l, s)
+            linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in rgb]
+            if 1.01 / (sum(a * b for a, b in zip(linear, (.2126, .7152, .0722))) + .05) >= 4.5:
+                break
+            l -= .01
+        LIGHT[color] = "#" + "".join(f"{round(c * 255):02x}" for c in rgb)
+    return LIGHT[color]
 
 
 def font(name, file, chars):
@@ -30,12 +48,14 @@ def font(name, file, chars):
 def save(name, w, h, title, body, mono, sans, css=""):
     # 4 clear units above and below keep cards apart where they wrap.
     fonts = (font("M", "jb.ttf", mono) if mono else "") + font("S", "on.ttf", sans)
-    (OUT / name).write_text(
+    svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h+8}" viewBox="0 -4 {w} {h+8}" role="img" aria-label="{escape(title)}">'
         f"<style>{fonts}.m{{font-family:M,monospace}}.s{{font-family:S,sans-serif}}{css}"
         f"@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>"
         f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16" fill="{INK}" stroke="{EDGE}"/>{body}</svg>\n'
     )
+    (OUT / name).write_text(svg)
+    (OUT / name.replace(".svg", "-light.svg")).write_text(re.sub(r"#[0-9a-f]{6}\b", lambda m: light(m[0]), svg))
 
 
 def dot(x, y, r, fill, extra=""):
@@ -62,9 +82,9 @@ LETTERS = {
 }
 
 
-def header():
-    w, h, p, cols, rows = 836, 270, 14, 58, 13
-    x0, y0, word = (w - (cols - 1) * p) / 2, 24, "xxnetme"
+def header(name, w, h, p, cols, lines, size):
+    rows, x0, y0, word = 13, (w - (cols - 1) * p) / 2, 24 if p > 10 else 20, "xxnetme"
+    k0 = p / 14
     left, top = (cols - (len(word) * 6 - 1)) // 2, 3
     lit = {}
     for k, ch in enumerate(word):
@@ -76,12 +96,12 @@ def header():
     for i in range(cols):
         for j in range(rows):
             if (i, j) not in lit:
-                body += f'<circle cx="{x0+i*p:g}" cy="{y0+j*p}" r="3.4"/>'
+                body += f'<circle cx="{x0+i*p:g}" cy="{y0+j*p}" r="{3.4*k0:.1f}"/>'
     body += "</g>"
     for i in range(cols):
         column = [(j, c) for (a, j), c in lit.items() if a == i]
         if column:
-            body += f'<g class="c" style="animation-delay:{i*.035:.2f}s">' + "".join(dot(x0 + i * p, y0 + j * p, 5.2, c) for j, c in column) + "</g>"
+            body += f'<g class="c" style="animation-delay:{i*.035:.2f}s">' + "".join(dot(x0 + i * p, y0 + j * p, round(5.2 * k0, 1), c) for j, c in column) + "</g>"
     # Packets run along the rows the word leaves free.
     rng = random.Random(7)
     css = ""
@@ -90,13 +110,13 @@ def header():
         if back:
             a, b = b, a
         step = p if not back else -p
-        tail = "".join(dot(-k * step, 0, 3.8, AMBER, f' opacity="{o}"') for k, o in enumerate([1, .6, .35, .15]))
+        tail = "".join(dot(-k * step, 0, round(3.8 * k0, 1), AMBER, f' opacity="{o}"') for k, o in enumerate([1, .6, .35, .15]))
         css += f"@keyframes p{n}{{0%{{transform:translate({a:g}px,{y0+row*p}px);opacity:0}}6%{{opacity:1}}55%{{opacity:1}}60%,100%{{transform:translate({b:g}px,{y0+row*p}px);opacity:0}}}}"
         body += f'<g opacity="0" style="animation:p{n} {rng.uniform(7,10):.1f}s steps({cols-1}) {n*1.7:.1f}s infinite">{tail}</g>'
     css += "@keyframes w{0%,82%,100%{opacity:1}88%{opacity:.35}}.c{animation:w 6s ease-in-out infinite}"
-    line = "CLI tools, an Android app, browser extensions and C++ graphics fixes"
-    body += f'<text class="s" x="{w/2}" y="237" text-anchor="middle" font-size="18" font-weight="450" fill="{SOFT}">{line}</text>'
-    save("header.svg", w, h, "xxnetme: " + line, body, "", line, css)
+    for k, line in enumerate(lines):
+        body += f'<text class="s" x="{w/2}" y="{y0+12*p+45+k*24}" text-anchor="middle" font-size="{size}" font-weight="450" fill="{SOFT}">{line}</text>'
+    save(name, w, h, "xxnetme: " + " ".join(lines), body, "", "".join(lines), css)
 
 
 # --- the two main projects -----------------------------------------------------
@@ -244,4 +264,6 @@ def stack():
     save("stack.svg", 836, 262, "Stack: " + ", ".join(names), body, "", "".join(names), "@keyframes l{from{opacity:.15}}.l{animation:l .6s ease-out backwards}")
 
 
-header(), pocketbridge(), rutube(), tools(), moderncore(), rustify(), patches(), stack()
+header("header.svg", 836, 270, 14, 58, ["CLI tools, an Android app, browser extensions and C++ graphics fixes"], 18)
+header("header-small.svg", 414, 220, 9, 43, ["CLI tools, an Android app,", "browser extensions and C++ graphics fixes"], 17)
+pocketbridge(), rutube(), tools(), moderncore(), rustify(), patches(), stack()
