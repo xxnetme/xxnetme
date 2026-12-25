@@ -202,7 +202,7 @@ def moderncore():
             for part in range(0, len(row), 4):
                 dots = "".join(dot(35 + i * p, 34 + j * p, 2.9, color) for i in row[part:part + 4])
                 body += f'<g class="r" style="animation-delay:{late + j*.12 + part*.012:.2f}s">{dots}</g>'
-    main_card("moderncore.svg", body, "ModernCore", c, ["Direct3D 11 renderer for GTA: San Andreas.", "I fix D3D9 compatibility, shaders and input."], "C++, 60+ merged pull requests", css)
+    main_card("moderncore.svg", body, "ModernCore", c, ["Direct3D 11 renderer for GTA: San Andreas.", "I fix D3D9 compatibility, shaders, input and frame pacing."], "C++, 140+ merged pull requests", css)
 
 
 def rustify():

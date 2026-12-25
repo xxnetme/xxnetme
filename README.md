@@ -18,7 +18,7 @@ TypeScript, no dependencies.
 
 ### Open source
 
-<a href="https://github.com/xKumorio/ModernCore/pulls?q=is%3Apr+author%3Axxnetme+is%3Amerged"><picture><source media="(prefers-color-scheme: light)" srcset="assets/moderncore-light.svg" /><img src="assets/moderncore.svg" width="400" alt="ModernCore. Direct3D 11 renderer for GTA: San Andreas. I fix D3D9 compatibility, shaders and input."></picture></a>
+<a href="https://github.com/xKumorio/ModernCore/pulls?q=is%3Apr+author%3Axxnetme+is%3Amerged"><picture><source media="(prefers-color-scheme: light)" srcset="assets/moderncore-light.svg" /><img src="assets/moderncore.svg" width="400" alt="ModernCore. Direct3D 11 renderer for GTA: San Andreas. I fix D3D9 compatibility, shaders, input and frame pacing."></picture></a>
 <a href="https://github.com/Davidonchik/rustify/pulls?q=is%3Apr+author%3Axxnetme"><picture><source media="(prefers-color-scheme: light)" srcset="assets/rustify-light.svg" /><img src="assets/rustify.svg" width="400" alt="Rustify. Music app. I work on podcast speed, picking many songs, local tags and synced lyrics."></picture></a>
 
 <a href="https://github.com/estebanarosemena/StellarHub/pull/46"><picture><source media="(prefers-color-scheme: light)" srcset="assets/stellarhub-light.svg" /><img src="assets/stellarhub.svg" width="264" alt="StellarHub. Compare files themselves before removing copies"></picture></a>
