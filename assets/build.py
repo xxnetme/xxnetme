@@ -47,6 +47,10 @@ def font(name, file, chars):
 
 def save(name, w, h, title, body, mono, sans, css=""):
     # 4 clear units above and below keep cards apart where they wrap.
+    sid = re.sub(r"\W", "", name)
+    body = (f'<clipPath id="c{sid}"><rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16"/></clipPath>'
+            f'<g clip-path="url(#c{sid})"><g transform="skewX(-20)"><rect class="sh" x="-120" y="0" width="70" height="{h}" fill="{TEXT}" opacity=".05"/></g></g>') + body
+    css += f"@keyframes sh{{0%{{transform:translateX(0)}}55%,100%{{transform:translateX({w + 260}px)}}}}.sh{{animation:sh 7s ease-in-out infinite}}"
     fonts = (font("M", "jb.ttf", mono) if mono else "") + font("S", "on.ttf", sans)
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h+8}" viewBox="0 -4 {w} {h+8}" role="img" aria-label="{escape(title)}">'
@@ -155,7 +159,9 @@ def rutube():
 
 
 def main_card(file, art, name, color, lines, stack, css):
-    body = art + f'<text class="s" x="32" y="172" font-size="25" font-weight="700" fill="{TEXT}">{name}</text>'
+    # A status dot with a ring that keeps pulsing outward.
+    css = "@keyframes pr{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.4);opacity:0}}.pr{transform-box:fill-box;transform-origin:center;animation:pr 2.4s ease-out infinite}" + css
+    body = art + f'<circle cx="390" cy="24" r="4" fill="{color}"/><circle class="pr" cx="390" cy="24" r="4" fill="none" stroke="{color}" stroke-width="1.5"/>' + f'<text class="s" x="32" y="172" font-size="25" font-weight="700" fill="{TEXT}">{name}</text>'
     for k, line in enumerate(lines):
         body += f'<text class="s" x="32" y="{201+k*22}" font-size="16" fill="{SOFT}">{line}</text>'
     body += f'<text class="m" x="32" y="260" font-size="13.5" font-weight="500" fill="{color}">{stack}</text>'
