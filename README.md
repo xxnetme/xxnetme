@@ -29,6 +29,10 @@ TypeScript · zero runtime dependencies
 
 <p><picture><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg" /><img src="assets/stack.svg" width="804" alt="Stack: TypeScript, JavaScript, Java, C++, Rust, Python, Node.js, React, Webpack, Android Studio, Git, GitHub, Linux, Docker, VS Code, pnpm"></picture></p>
 
+### Shipped
+
+<p><picture><source media="(prefers-color-scheme: light)" srcset="assets/shipped-light.svg" /><img src="assets/shipped.svg" width="804" alt="Shipped to other projects: 153 merged pull requests in repositories I do not own. ModernCore 148, Rustify 4, StellarHub 1." /></picture></p>
+
 ### Activity
 
 <p><picture><source media="(prefers-color-scheme: light)" srcset="assets/activity-light.svg" /><img src="assets/activity.svg" width="804" alt="Dot-matrix calendar of my GitHub contributions, updated daily"></picture></p>
