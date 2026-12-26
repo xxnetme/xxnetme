@@ -7,7 +7,7 @@
 
 ### Command line tools
 
-TypeScript, no dependencies.
+TypeScript · zero runtime dependencies
 
 <a href="https://github.com/xxnetme/portx"><picture><source media="(prefers-color-scheme: light)" srcset="assets/portx-light.svg" /><img src="assets/portx.svg" width="264" alt="portx. Find what holds a port and stop it"></picture></a>
 <a href="https://github.com/xxnetme/env-guard"><picture><source media="(prefers-color-scheme: light)" srcset="assets/env-guard-light.svg" /><img src="assets/env-guard.svg" width="264" alt="env-guard. Audit .env files and catch leaked secrets"></picture></a>
