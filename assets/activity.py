@@ -50,8 +50,12 @@ def draw(data):
         out += f'<g class="c" style="animation-delay:{i*.05:.2f}s">'
         for d in week["contributionDays"]:
             color, r = next((c, r) for least, c, r in reversed(LEVELS) if d["contributionCount"] >= least)
-            now = ' class="now"' if d is days[-1] else ""
-            out += f'<circle{now} cx="{x}" cy="{Y + d["weekday"] * PITCH}" r="{r}" fill="{color}"/>'
+            cy = Y + d["weekday"] * PITCH
+            if d is days[-1]:
+                # Today: a solid dot with a ring that keeps pulsing outward.
+                out += f'<circle class="now" cx="{x}" cy="{cy}" r="{r}" fill="{color}"/><circle class="ring" cx="{x}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="1.5"/>'
+            else:
+                out += f'<circle cx="{x}" cy="{cy}" r="{r}" fill="{color}"/>'
         out += "</g>"
     active = sum(d["contributionCount"] > 0 for d in days)
     figures = [(calendar["totalContributions"], "contributions in a year"), (data["search"]["issueCount"], "merged pull requests"), (active, "active days")]
@@ -62,8 +66,10 @@ def draw(data):
     font = base64.b64encode((HERE / "onest.woff2").read_bytes()).decode()
     css = (
         f"@font-face{{font-family:S;font-weight:100 900;src:url(data:font/woff2;base64,{font})}}text{{font-family:S,sans-serif}}"
-        "@keyframes in{from{opacity:.15}}.c{animation:in .5s ease-out backwards}"
-        "@keyframes now{50%{opacity:.35}}.now{animation:now 2.4s ease-in-out 2s infinite}"
+        "@keyframes in{from{opacity:.15}}@keyframes wave{0%,100%{opacity:1}50%{opacity:.4}}"
+        ".c{animation:in .5s ease-out backwards,wave 5s ease-in-out infinite}"
+        "@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(3);opacity:0}}"
+        ".ring{transform-box:fill-box;transform-origin:center;animation:ring 2.2s ease-out infinite}"
         "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
     )
     return (
