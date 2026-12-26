@@ -271,30 +271,39 @@ def stack():
 
 
 # --- shipped: merged pull requests in other people's projects -------------------
-SHIPPED = [("ModernCore", 148, "#7fb2ff"), ("Rustify", 4, "#f0784a"), ("StellarHub", 1, "#74d3e8")]
-SHIPPED_TOTAL, SHIPPED_LATEST = 153, ["#420", "#418", "#417", "#416", "#415"]
+# Data comes from shipped.json, which update_shipped.py writes from the GitHub API.
+COLORS = ["#7fb2ff", "#f0784a", "#74d3e8", "#ffb020", "#8fd16a"]
 
 
 def shipped():
+    data = json.loads((OUT / "shipped.json").read_text(encoding="utf-8"))
+    total, rows, latest = data["total"], data["by_repo"], data["latest"]
+    top = rows[0]["merged"] if rows else 1
     w, h, p, body, css = 836, 230, 9, "", "@keyframes on{from{opacity:.08}}.d{animation:on .5s ease-out backwards}"
     body += f'<text class="s" x="36" y="52" font-size="26" font-weight="700" fill="{TEXT}">Shipped to other projects</text>'
-    body += f'<text class="s" x="36" y="122" font-size="72" font-weight="700" fill="{AMBER}">{SHIPPED_TOTAL}</text>'
+    body += f'<text class="s" x="36" y="122" font-size="72" font-weight="700" fill="{AMBER}">{total}</text>'
     body += f'<text class="s" x="236" y="112" font-size="18" fill="{SOFT}">merged pull requests</text>'
     body += f'<text class="s" x="236" y="136" font-size="18" fill="{SOFT}">in repositories I do not own</text>'
-    body += f'<text class="s" x="520" y="80" font-size="14" fill="{SOFT}">Latest merges, ModernCore</text>'
-    body += f'<text class="m" x="520" y="108" font-size="16" fill="{TEXT}">' + "   ".join(SHIPPED_LATEST) + "</text>"
-    for r, (name, n, color) in enumerate(SHIPPED):
+    if latest:
+        body += f'<text class="s" x="520" y="80" font-size="14" fill="{SOFT}">Latest merges, {escape(latest[0]["repo"])}</text>'
+        numbers = [f"#{pr['number']}" for pr in latest if pr["repo"] == latest[0]["repo"]][:5]
+        body += f'<text class="m" x="520" y="108" font-size="16" fill="{TEXT}">' + "   ".join(numbers) + "</text>"
+    for r, row in enumerate(rows[:3]):
         y = 166 + r * 22
-        body += f'<text class="s" x="36" y="{y + 5}" font-size="15" fill="{SOFT}">{name}</text>'
-        cells = max(1, round(n / SHIPPED[0][1] * 36))
-        dots = "".join(f'<circle class="d" style="animation-delay:{r * .3 + i * .02:.2f}s" cx="{160 + i * p}" cy="{y}" r="2.9" fill="{color}"/>' for i in range(cells))
-        body += dots
-        body += f'<text class="s" x="{160 + 36 * p + 12}" y="{y + 5}" font-size="15" font-weight="700" fill="{TEXT}">{n}</text>'
-    save("shipped.svg", w, h, f"Shipped to other projects: {SHIPPED_TOTAL} merged pull requests", body, "", "".join(n for n, _, _ in SHIPPED) + "Shipped to other projects merged pull requests in repositories I do not own Latest merges ModernCore the D3D11 renderer for GTA: SA " + " ".join(SHIPPED_LATEST) + "0123456789", css)
+        color = COLORS[r]
+        body += f'<text class="s" x="36" y="{y + 5}" font-size="15" fill="{SOFT}">{escape(row["repo"])}</text>'
+        cells = max(1, round(row["merged"] / top * 36))
+        body += "".join(f'<circle class="d" style="animation-delay:{r * .3 + i * .02:.2f}s" cx="{160 + i * p}" cy="{y}" r="2.9" fill="{color}"/>' for i in range(cells))
+        body += f'<text class="s" x="{160 + 36 * p + 12}" y="{y + 5}" font-size="15" font-weight="700" fill="{TEXT}">{row["merged"]}</text>'
+    names = " ".join(row["repo"] for row in rows[:3])
+    save("shipped.svg", w, h, f"Shipped to other projects: {total} merged pull requests", body, "", names + "Shipped to other projects merged pull requests in repositories I do not own Latest merges 0123456789", css)
 
 
-header("header.svg", 836, 270, 14, 58, ["CLI tools, an Android app, browser extensions and C++ graphics fixes"], 18)
-header("header-small.svg", 414, 220, 9, 43, ["CLI tools, an Android app,", "browser extensions and C++ graphics fixes"], 17)
-pocketbridge(), rutube(), tools(), moderncore(), rustify(), patches(), stack()
-
-shipped()
+if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[2] == "shipped":
+        shipped()
+    else:
+        header("header.svg", 836, 270, 14, 58, ["CLI tools, an Android app, browser extensions and C++ graphics fixes"], 18)
+        header("header-small.svg", 414, 220, 9, 43, ["CLI tools, an Android app,", "browser extensions and C++ graphics fixes"], 17)
+        pocketbridge(), rutube(), tools(), moderncore(), rustify(), patches(), stack()
+        shipped()

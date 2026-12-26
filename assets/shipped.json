@@ -1,0 +1,59 @@
+{
+  "total": 153,
+  "by_repo": [
+    {
+      "repo": "ModernCore",
+      "merged": 148
+    },
+    {
+      "repo": "rustify",
+      "merged": 4
+    },
+    {
+      "repo": "StellarHub",
+      "merged": 1
+    }
+  ],
+  "latest": [
+    {
+      "repo": "ModernCore",
+      "number": 420
+    },
+    {
+      "repo": "ModernCore",
+      "number": 418
+    },
+    {
+      "repo": "ModernCore",
+      "number": 417
+    },
+    {
+      "repo": "ModernCore",
+      "number": 416
+    },
+    {
+      "repo": "ModernCore",
+      "number": 415
+    },
+    {
+      "repo": "ModernCore",
+      "number": 414
+    },
+    {
+      "repo": "ModernCore",
+      "number": 413
+    },
+    {
+      "repo": "ModernCore",
+      "number": 411
+    },
+    {
+      "repo": "ModernCore",
+      "number": 410
+    },
+    {
+      "repo": "ModernCore",
+      "number": 409
+    }
+  ]
+}
