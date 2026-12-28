@@ -1,9 +1,9 @@
 {
-  "total": 159,
+  "total": 177,
   "by_repo": [
     {
       "repo": "ModernCore",
-      "merged": 154
+      "merged": 172
     },
     {
       "repo": "rustify",
@@ -17,43 +17,43 @@
   "latest": [
     {
       "repo": "ModernCore",
-      "number": 435
+      "number": 468
     },
     {
       "repo": "ModernCore",
-      "number": 433
+      "number": 467
     },
     {
       "repo": "ModernCore",
-      "number": 432
+      "number": 465
     },
     {
       "repo": "ModernCore",
-      "number": 431
+      "number": 466
     },
     {
       "repo": "ModernCore",
-      "number": 424
+      "number": 464
     },
     {
       "repo": "ModernCore",
-      "number": 423
+      "number": 460
     },
     {
       "repo": "ModernCore",
-      "number": 420
+      "number": 459
     },
     {
       "repo": "ModernCore",
-      "number": 418
+      "number": 458
     },
     {
       "repo": "ModernCore",
-      "number": 417
+      "number": 455
     },
     {
       "repo": "ModernCore",
-      "number": 416
+      "number": 454
     }
   ]
 }
